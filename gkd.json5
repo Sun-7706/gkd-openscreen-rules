@@ -1,14 +1,10 @@
-// GKD 本地订阅 —— 开屏 / 启动广告（精准版）
-// 语法：JSON5（允许注释、单引号、末尾逗号）
-// 规则依据：
-//   1) gkd-kit/subscription 官方订阅 v185（活跃维护）
-//   2) TopAltman/gkd-subscription 自动聚合订阅 v82（每日聚合更新，2026-12-01 生成，
-//      每条 app 级开屏规则均带 i.gkd.li 快照可核验）
-// 已排除已停更的 AIsouler / Adpro 独立订阅
+// GKD 订阅 —— 开屏 / 启动广告（精准版）
+// 依据：gkd-kit/subscription 官方订阅 + TopAltman/gkd-subscription 聚合（2026-12-01）+ Lin-arm/GKD_subscription（活跃维护）
+// 未采用已停更的 AIsouler / Adpro
 {
   id: 1001,
   name: '开屏广告-本地订阅',
-  version: 1,
+  version: 2,
   author: 'Sun-7706',
   supportUri: '',
   categories: [
@@ -16,7 +12,6 @@
     { key: 1, name: '全屏广告' },
   ],
 
-  // ============ 全局规则：兜底，所有 App 通用 ============
   globalGroups: [
     {
       key: 0,
@@ -42,7 +37,6 @@
           ],
         },
         {
-          // 无文字、只有一个透明叉的开屏广告
           key: 3,
           action: 'clickCenter',
           matches:
@@ -52,10 +46,8 @@
     },
   ],
 
-  // ============ 各 App 规则 ============
   apps: [
 
-    // ---------- 淘宝 ----------
     {
       id: 'com.taobao.taobao',
       name: '淘宝',
@@ -69,7 +61,6 @@
           resetMatch: 'app',
           rules: [
             {
-              // 快照验证：跳过按钮在 vid 含 close 的容器里
               key: 0,
               matches:
                 '@[vid*="close"] > [text*="跳过"][text.length<10][width<500 && height<300][visibleToUser=true]',
@@ -78,7 +69,6 @@
                 'https://i.gkd.li/i/17578451',
               ],
             },
-            // 官方订阅固定 id 版
             { key: 1, matches: '[id="com.taobao.taobao:id/close"]' },
             { key: 2, matches: '[text*="跳过"][text.length<10][width<500 && height<300][visibleToUser=true]' },
           ],
@@ -107,7 +97,6 @@
       ],
     },
 
-    // ---------- 京东 ----------
     {
       id: 'com.jingdong.app.mall',
       name: '京东',
@@ -159,7 +148,6 @@
       ],
     },
 
-    // ---------- 拼多多 ----------
     {
       id: 'com.xunmeng.pinduoduo',
       name: '拼多多',
@@ -212,7 +200,6 @@
       ],
     },
 
-    // ---------- 闲鱼 ----------
     {
       id: 'com.taobao.idlefish',
       name: '闲鱼',
@@ -226,7 +213,6 @@
           resetMatch: 'app',
           rules: [
             {
-              // 快照验证：跳过按钮固定 vid
               key: 0,
               matches: '[text*="跳过"][vid="splash_ad_close"][visibleToUser=true]',
               snapshotUrls: ['https://i.gkd.li/i/34161773'],
@@ -242,7 +228,6 @@
       ],
     },
 
-    // ---------- 网易云音乐 ----------
     {
       id: 'com.netease.cloudmusic',
       name: '网易云音乐',
@@ -298,7 +283,6 @@
       ],
     },
 
-    // ---------- 喜马拉雅 ----------
     {
       id: 'com.ximalaya.ting.android',
       name: '喜马拉雅',
@@ -307,7 +291,7 @@
           key: 0,
           name: '开屏广告',
           fastQuery: true,
-          matchTime: 10000,
+          matchTime: 15000,
           actionMaximum: 1,
           resetMatch: 'app',
           rules: [
@@ -317,36 +301,65 @@
               snapshotUrls: ['https://i.gkd.li/i/17068586'],
             },
             {
-              // 开屏广告页的「不感兴趣」小叉（官方 SplashAdActivity 规则）
               key: 1,
               activityIds:
                 'com.ximalaya.ting.android.host.activity.SplashAdActivity',
               matches: '[id="com.ximalaya.ting.android:id/main_iv_dislike"]',
               snapshotUrls: ['https://i.gkd.li/import/13334685'],
             },
+            {
+              key: 2,
+              matches:
+                '[vid*="skip" || vid*="Skip" || id*="skip"][clickable=true][visibleToUser=true][width<300 && height<200]',
+            },
+            {
+              key: 3,
+              matches: '[desc*="跳过"][desc.length<10][visibleToUser=true]',
+            },
           ],
         },
         {
           key: 11,
           name: '全屏广告-启动弹窗',
+          desc: '关闭会员、推荐专辑、赠好友等启动弹窗',
           fastQuery: true,
-          matchTime: 10000,
-          actionMaximum: 1,
+          matchTime: 20000,
+          actionMaximum: 2,
           resetMatch: 'app',
+          activityIds: '.host.activity.MainActivity',
           rules: [
             {
               key: 0,
-              activityIds: '.host.activity.MainActivity',
+              matches: '[!(text="定时")] + [vid="main_iv_close"]',
+              snapshotUrls: [
+                'https://i.gkd.li/i/13251713',
+                'https://i.gkd.li/i/29967591',
+                'https://i.gkd.li/i/30176023',
+              ],
+            },
+            {
+              key: 1,
               matches:
-                '@[id="com.ximalaya.ting.android:id/host_close_firework"] +2 [id="com.ximalaya.ting.android:id/host_firework_ad_tag"]',
-              snapshotUrls: ['https://i.gkd.li/import/13263421'],
+                '@[vid="host_close_firework"] +2 [vid="host_firework_ad_tag"]',
+              snapshotUrls: ['https://i.gkd.li/i/13263421'],
             },
           ],
+        },
+        {
+          key: 13,
+          name: '全屏广告-免流提示',
+          desc: '关闭[开免流送会员]弹窗',
+          fastQuery: true,
+          matchTime: 20000,
+          actionMaximum: 1,
+          resetMatch: 'app',
+          activityIds: '.host.activity.MainActivity',
+          rules: '[vid="host_iv_close"][visibleToUser=true]',
+          snapshotUrls: ['https://i.gkd.li/i/18326083'],
         },
       ],
     },
 
-    // ---------- 红果免费短剧 ----------
     {
       id: 'com.phoenix.read',
       name: '红果免费短剧',
@@ -366,7 +379,6 @@
                 '[text*="跳过"][text.length<10][width<500 && height<300][visibleToUser=true]',
             },
             {
-              // 红果开屏广告走字节穿山甲 SDK
               key: 1,
               activityIds: [
                 'com.bytedance.sdk.openadsdk.stub.activity.Stub_Standard_Portrait_Activity',
@@ -379,7 +391,6 @@
       ],
     },
 
-    // ---------- 扫描全能王 ----------
     {
       id: 'com.intsig.camscanner',
       name: '扫描全能王',
@@ -393,7 +404,6 @@
           resetMatch: 'app',
           rules: [
             {
-              // 官方规则：开屏后的 VIP 推广页
               key: 0,
               activityIds:
                 'com.intsig.camscanner.guide.guidevideo.GuideVideoActivity',
@@ -406,8 +416,6 @@
           ],
         },
         {
-          // 扫描全能王的开屏广告不是独立启动页，而是在主界面延迟几秒才渲染出来的插屏
-          // activityIds 与 tv_skip_ad 来自官方订阅 PR #3089（已合并）
           key: 6,
           name: '开屏广告-延迟弹出',
           desc: '打开 App 后停留在主界面几秒，才弹出的全屏插屏广告',
@@ -447,7 +455,6 @@
       ],
     },
 
-    // ---------- 支付宝 ----------
     {
       id: 'com.eg.android.AlipayGphone',
       name: '支付宝',
@@ -506,7 +513,6 @@
       ],
     },
 
-    // ---------- 转转 ----------
     {
       id: 'com.wuba.zhuanzhuan',
       name: '转转',
@@ -551,7 +557,6 @@
       ],
     },
 
-    // ---------- 百度网盘 ----------
     {
       id: 'com.baidu.netdisk',
       name: '百度网盘',
@@ -597,7 +602,6 @@
       ],
     },
 
-    // ---------- 高德地图 ----------
     {
       id: 'com.autonavi.minimap',
       name: '高德地图',
